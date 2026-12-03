@@ -4,7 +4,7 @@ SELECT
     o.o_orderstatus                         AS order_status,
     o.o_orderpriority                       AS order_priority,
     o.o_orderdate                           AS order_date,
-    o.o_totalprice                          AS order_total_price,
+    o.o_total_price                         AS order_total_price,
     COUNT(l.l_linenumber)                   AS line_item_count,
     SUM(l.l_quantity)                       AS total_quantity,
     SUM(l.l_extendedprice)                  AS total_extended_price,
