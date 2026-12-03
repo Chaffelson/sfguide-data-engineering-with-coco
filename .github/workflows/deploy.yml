@@ -1,0 +1,47 @@
+name: Deploy dbt project
+
+# A push to main deploys dbt/ as a new version of the dbt project object, then starts the task graph.
+# If the build fails, the graph's finalizer runs the repair agent, which opens a fix PR. Merging that
+# PR runs this workflow again, and the build goes green. Signs in with OIDC as DEMO_CI
+# (scripts/ci_setup.sql); no secrets.
+on:
+  push:
+    branches: [main]
+    paths: ['dbt/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-dbt
+  cancel-in-progress: false
+
+env:
+  SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+  SNOWFLAKE_USER: DEMO_CI
+  SNOWFLAKE_ROLE: DEMO_ROLE
+  SNOWFLAKE_WAREHOUSE: DEMO_WH
+  SNOWFLAKE_DATABASE: DEMO_DB
+  SNOWFLAKE_SCHEMA: TPCH_TRANSFORMED
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Snowflake CLI
+        uses: snowflakedb/snowflake-actions@v3
+        with:
+          use-oidc: true
+
+      - name: Test connection
+        run: snow connection test -x
+
+      - name: Deploy main to the dbt project
+        run: snow dbt deploy COCO_DE_GUIDE_DBT -x --source dbt
+
+      - name: Start the build
+        run: snow sql -x -q "EXECUTE TASK GRAPH DEMO_DB.TPCH_TRANSFORMED.TPCH_PIPELINE"
