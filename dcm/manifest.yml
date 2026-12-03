@@ -1,0 +1,26 @@
+manifest_version: 2
+type: DCM_PROJECT
+default_target: 'awsdemo'
+
+# Repair loop for the TPCH dbt project: the repair agent, the build task graph and its
+# finalizer, which runs the agent when the build fails. The dbt project object itself is
+# deployed with `snow dbt deploy`, and the repair skill is published by scripts/publish_skill.sql.
+targets:
+  awsdemo:
+    account_identifier: 'SFSEEUROPE-DCHAFFELSON_AWS1'
+    project_name: 'DEMO_DB.DCM.REPAIR'
+    project_owner: DEMO_ROLE
+    templating_config: 'awsdemo'
+
+templating:
+  defaults:
+    db: 'DEMO_DB'
+    schema: 'TPCH_TRANSFORMED'
+    warehouse: 'DEMO_WH'
+    role: 'DEMO_ROLE'
+    dbt_project: 'COCO_DE_GUIDE_DBT'
+    trigger_run_mode: 'LIVE'
+  configurations:
+    awsdemo:
+      operator_user: 'DCHAFFELSON'
+      github_repo: 'Chaffelson/sfguide-data-engineering-with-coco'

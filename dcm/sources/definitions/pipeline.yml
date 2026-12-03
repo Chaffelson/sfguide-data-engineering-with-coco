@@ -1,0 +1,20 @@
+definitions:
+  # Build graph: root builds the dbt project (native dbt task); the finalizer runs the
+  # repair agent when the build failed. Deployed suspended; CI starts it after a deploy.
+  - resource: task_graph_object
+    name: "{{db}}.{{schema}}.TPCH_PIPELINE"
+    roots:
+      - "{{db}}.{{schema}}.TPCH_DBT_BUILD"
+    finalizer: "{{db}}.{{schema}}.TPCH_REPAIR_TRIGGER"
+    config: '{"run_mode": "{{trigger_run_mode}}"}'
+    state: suspended
+    comment: dbt build of {{db}}.{{schema}}.{{dbt_project}} and a finalizer that runs the repair agent on failure.
+
+  - resource: task
+    name: "{{db}}.{{schema}}.TPCH_DBT_BUILD"
+    warehouse: "{{warehouse}}"
+    comment: Root of TPCH_PIPELINE, dbt build of {{db}}.{{schema}}.{{dbt_project}}. A failed build fails this task.
+    definition:
+      type: dbt
+      project: "{{db}}.{{schema}}.{{dbt_project}}"
+      operation: build

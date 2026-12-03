@@ -1,0 +1,12 @@
+coco_de_guide:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: SFSEEUROPE-DCHAFFELSON_AWS1
+      user: DCHAFFELSON
+      role: DEMO_ROLE
+      database: DEMO_DB
+      warehouse: DEMO_WH
+      schema: TPCH_TRANSFORMED
+      threads: 4
